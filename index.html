@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover: the app draws to the very edges of the phone's screen, under the
+         status bar and the home / gesture bar; the styles keep the controls clear of them. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <title>Nextpage</title>
+  </head>
+  <body>
+    <header>
+      <h1>Nextpage</h1>
+      <div class="actions">
+        <span id="status"></span>
+        <button id="account" class="btn" hidden>Sign in to sync</button>
+        <button id="folder-new" class="icon mini glass" title="New folder" aria-label="New folder" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z" />
+          </svg>
+        </button>
+        <button id="theme" class="icon mini glass theme-btn"></button>
+        <button id="pick" class="btn">Choose folder</button>
+        <input id="fallback" type="file" webkitdirectory multiple hidden />
+        <input
+          id="import-input"
+          type="file"
+          multiple
+          accept="audio/*,.m4b,.m4a,.mp3,.aac,.ogg,.oga,.opus,.flac,.wav"
+          hidden
+        />
+      </div>
+    </header>
+
+    <div id="toolbar" class="toolbar" hidden>
+      <button id="folder-back" class="btn small" hidden>← All books</button>
+      <strong id="folder-name" hidden></strong>
+      <span class="spacer"></span>
+      <button id="folder-rename" class="btn small" hidden>Rename</button>
+      <button id="folder-delete" class="btn small" hidden>Delete folder</button>
+      <button id="import-btn" class="btn small" hidden>Add to app</button>
+      <label class="sort">
+        Sort
+        <select id="sort">
+          <option value="recent">Recently played</option>
+          <option value="title">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="author">Author A–Z</option>
+          <option value="longest">Longest first</option>
+          <option value="shortest">Shortest first</option>
+        </select>
+      </label>
+    </div>
+
+    <main id="library"></main>
+
+    <!-- The little guy sitting on the player bar, bottom-left. Sakura theme only; a tap
+         swaps him to holding a heart (and back). His pictures are optional: see main.ts. -->
+    <button id="buddy" class="buddy" type="button" aria-label="Little buddy">
+      <img alt="" draggable="false" />
+      <img alt="" draggable="false" class="heart" />
+    </button>
+
+    <div id="toast" class="toast" role="alert" hidden></div>
+
+    <footer id="player" hidden>
+      <button id="p-collapse" class="icon glass collapse" title="Back to library (Esc)" aria-label="Back to library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z" /></svg>
+      </button>
+      <button id="p-theme" class="icon mini glass theme-btn"></button>
+      <!-- Wide full-screen player only: the big cover, with the chapter list beside it. -->
+      <div class="stage">
+        <div class="big"><div id="p-big" class="cover"></div></div>
+        <aside id="p-side" class="side">
+          <h2>Chapters</h2>
+          <div id="side-list" class="chapter-list"></div>
+        </aside>
+      </div>
+
+      <div class="now" title="Open player">
+        <div id="p-cover" class="cover small"></div>
+        <div class="meta">
+          <div id="p-title" class="title"></div>
+          <div id="p-progress" class="phone-only"></div>
+          <div id="p-sub" class="sub"></div>
+          <!-- Where the book plays when that isn't here: another device, or a speaker. -->
+          <div id="p-where" class="where" hidden></div>
+          <div id="p-chapter" class="phone-only"></div>
+          <div id="p-byline" class="phone-only"></div>
+          <span id="p-chap-row" class="chap-row" hidden>
+            <button id="p-chapters" class="btn small" hidden>Chapters</button>
+            <button id="p-scale" class="icon mini glass" hidden></button>
+          </span>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="p-prev" class="icon" title="Previous chapter" aria-label="Previous chapter" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM20 6v12l-10-6z" /></svg>
+        </button>
+        <button id="p-back" class="icon" title="Back 15 seconds (←)">−15</button>
+        <button id="p-play" class="icon play" title="Play / pause (space)"></button>
+        <button id="p-fwd" class="icon" title="Forward 30 seconds (→)">+30</button>
+        <button id="p-next" class="icon" title="Next chapter" aria-label="Next chapter" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM4 6v12l10-6z" /></svg>
+        </button>
+      </div>
+
+      <!-- Narrow full-screen player only, under the buttons: Chapters at the left, where it plays at the right. -->
+      <div class="under">
+        <button id="p-chapters-under" class="btn" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z" /></svg>
+          Chapters
+        </button>
+        <span class="device-wrap">
+          <button id="p-out" class="out" title="Where it plays" aria-label="Where it plays">
+            <span id="p-out-icon"></span><span id="p-out-name"></span>
+          </button>
+        </span>
+      </div>
+
+      <div class="seek">
+        <span id="p-cur">0:00</span>
+        <div class="track">
+          <i class="rail"></i>
+          <i class="fill"></i>
+          <div id="p-ticks" class="ticks" hidden></div>
+          <input id="p-seek" type="range" min="0" max="1" step="any" value="0" aria-label="Position" />
+        </div>
+        <span id="p-left">0:00</span>
+      </div>
+
+      <div class="options">
+        <select id="p-speed" class="speed glass" title="Playback speed" aria-label="Playback speed">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="1.75">1.75×</option>
+          <option value="2">2×</option>
+        </select>
+        <!-- The stopwatch is the picture; the (invisible) list on top of it does the work. -->
+        <span class="sleep glass" title="Sleep timer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"
+            />
+          </svg>
+          <select id="p-sleep" aria-label="Sleep timer">
+            <option value="0" selected>Sleep timer off</option>
+            <option value="15">Stop in 15 min</option>
+            <option value="30">Stop in 30 min</option>
+            <option value="60">Stop in 60 min</option>
+          </select>
+        </span>
+        <span class="device-wrap">
+          <span id="p-device-name" class="device-name" hidden></span>
+          <button id="p-device" class="icon mini" title="Play on a speaker or TV" aria-label="Play on a speaker or TV" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h10V5zm5 2.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm0 4.3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 1.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"
+              />
+            </svg>
+          </button>
+          <div id="device-menu" class="device-menu" hidden></div>
+        </span>
+        <span class="volume">
+          <button id="p-mute" class="icon mini" title="Mute" aria-label="Mute"></button>
+          <input id="p-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
+        </span>
+        <button id="p-full" class="icon mini" title="Full screen" aria-label="Full screen" hidden></button>
+      </div>
+    </footer>
+
+    <dialog id="chapters">
+      <h2>Chapters</h2>
+      <div id="chapter-list" class="chapter-list"></div>
+      <button id="chapters-close" class="btn close" type="button">Close</button>
+    </dialog>
+
+    <dialog id="info">
+      <h2 id="info-title"></h2>
+      <div id="info-body" class="info-body"></div>
+      <button id="info-close" class="btn primary close" type="button">OK</button>
+    </dialog>
+
+    <dialog id="move">
+      <h2 id="move-title"></h2>
+      <div id="move-list" class="chapter-list"></div>
+      <button id="move-close" class="btn close" type="button">Close</button>
+    </dialog>
+
+    <dialog id="name-dialog">
+      <form id="name-form">
+        <h2 id="name-title"></h2>
+        <input id="name-input" type="text" maxlength="80" required aria-labelledby="name-title" />
+        <div class="row">
+          <button class="btn primary" type="submit">Save</button>
+          <button id="name-cancel" class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="auth">
+      <form id="auth-form">
+        <h2>Sync progress</h2>
+        <div id="auth-out">
+          <p class="hint">Sign in on each device to keep your place in every book.</p>
+          <label>Email <input id="auth-email" type="email" autocomplete="email" required /></label>
+          <label>
+            Password
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required />
+          </label>
+          <div class="row">
+            <button class="btn primary" type="submit" value="signin">Sign in</button>
+            <button class="btn" type="submit" value="signup">Create account</button>
+          </div>
+        </div>
+        <div id="auth-in" hidden>
+          <p>Signed in as <b id="auth-user"></b></p>
+          <p id="auth-devices" class="hint"></p>
+          <div class="row">
+            <button id="auth-now" class="btn primary" type="button">Sync now</button>
+            <button id="auth-signout" class="btn" type="button">Sign out</button>
+          </div>
+        </div>
+        <p id="auth-msg" class="hint" role="status"></p>
+        <div class="themes">
+          <h3>Themes</h3>
+          <div class="theme-pick" role="radiogroup" aria-label="Theme">
+            <button type="button" class="theme-choice" data-style="classic" role="radio">
+              <i class="swatch classic"></i>Classic
+            </button>
+            <button type="button" class="theme-choice" data-style="sakura" role="radio">
+              <i class="swatch sakura"></i>Sakura
+            </button>
+          </div>
+        </div>
+        <button id="auth-close" class="btn close" type="button">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

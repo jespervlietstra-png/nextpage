@@ -1,0 +1,57 @@
+{
+  "name": "audiobook-app",
+  "productName": "Nextpage",
+  "description": "Play your own audiobook files and keep your place on every device.",
+  "author": "Nextpage",
+  "license": "MIT",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "deploy": "npm run build && wrangler deploy",
+    "app": "electron .",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.69.1",
+    "@supabase/supabase-js": "^2.119.0",
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0",
+    "music-metadata": "^12.5.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "wrangler": "^4.162.0"
+  },
+  "build": {
+    "appId": "app.audiobooks.player",
+    "productName": "Nextpage",
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nextpage"
+    }
+  },
+  "dependencies": {
+    "bonjour-service": "^1.4.4",
+    "castv2-client": "^1.2.0"
+  }
+}

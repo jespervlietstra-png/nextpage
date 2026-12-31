@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon's grey tile (as in icon-source.svg); the phone cuts it into its own icon shape. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="#222222"
+        android:startColor="#3D3D3D" />
+</shape>
